@@ -58,7 +58,14 @@
 </head>
 
 <body>
-  <h2>富士見町会・会員登録</h2>
+ <h2 id="pageTitle">富士見町会・会員登録</h2>
+
+<p id="integrationTestNotice" hidden
+   style="color: #b45309; font-weight: bold;
+          background: #fff3cd; padding: 12px;">
+  テスト専用画面<br>
+  正式な会員登録は行われません。
+</p>
 
   <div id="menu">
     <p>ご希望の手続きを選んでください。</p>
@@ -146,8 +153,30 @@
       document.getElementById("verificationSection");
 
     let authenticated = false;
-    let busy = false;
+let busy = false;
+let integrationTestMode = false;
+function configureIntegrationTestMode() {
+  const params = new URLSearchParams(
+    window.location.search
+  );
 
+  integrationTestMode =
+    params.get("test") === "1";
+
+  if (!integrationTestMode) return;
+
+  document.getElementById("pageTitle")
+    .textContent = "富士見町会・登録テスト";
+
+  document.getElementById("integrationTestNotice")
+    .hidden = false;
+
+  document.getElementById("registrationButton")
+    .textContent = "テスト登録申請";
+
+  document.getElementById("verificationButton")
+    .hidden = true;
+}
     function showSection(section) {
       if (busy) return;
 
@@ -243,19 +272,23 @@
           return;
         }
 
-        if (!window.confirm(
-          "次の内容で登録申請しますか？\n\n" +
-          lastName + " " + firstName + "\n" + chome
-        )) {
-          return;
-        }
+      if (!window.confirm(
+  (integrationTestMode
+    ? "次の内容でテスト登録しますか？\n\n"
+    : "次の内容で登録申請しますか？\n\n") +
+  lastName + " " + firstName + "\n" + chome
+)) {
+  return;
+}
 
         setBusy(true);
         message.textContent = "登録申請を送信中です...";
 
         try {
           const result = await sendRequest({
-            action: "register",
+           action: integrationTestMode
+  ? "test_register"
+  : "register",
             lastName: lastName,
             firstName: firstName,
             chome: chome
@@ -266,9 +299,11 @@
             registrationSection.hidden = true;
             menu.hidden = false;
 
-            message.textContent =
-              "登録申請を受け付けました。\n" +
-              "町会からのご案内をお待ちください。";
+            message.textContent = integrationTestMode
+  ? "テスト登録申請が完了しました。\n" +
+    "正式な会員登録は行われていません。"
+  : "登録申請を受け付けました。\n" +
+    "町会からのご案内をお待ちください。";
           } else {
             message.textContent = result.message;
           }
@@ -348,7 +383,8 @@
         }
 
         authenticated = true;
-        setBusy(false);
+configureIntegrationTestMode();
+setBusy(false);
 
         message.textContent =
           "LINE認証が完了しました。";
