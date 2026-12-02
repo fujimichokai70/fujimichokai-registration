@@ -174,8 +174,11 @@ function configureIntegrationTestMode() {
   document.getElementById("registrationButton")
     .textContent = "テスト登録申請";
 
+    document.getElementById("verificationButton")
+    .hidden = false;
+
   document.getElementById("verificationButton")
-    .hidden = true;
+    .textContent = "テスト本人確認";
 }
     function showSection(section) {
       if (busy) return;
@@ -337,8 +340,10 @@ function configureIntegrationTestMode() {
         message.textContent = "本人確認を行っています...";
 
         try {
-          const result = await sendRequest({
-            action: "verify",
+                    const result = await sendRequest({
+            action: integrationTestMode
+              ? "test_verify"
+              : "verify",
             code: code
           });
 
@@ -347,9 +352,11 @@ function configureIntegrationTestMode() {
             verificationSection.hidden = true;
             menu.hidden = false;
 
-            message.textContent =
-              "本人確認が完了しました。\n" +
-              "町会からの登録完了のご案内をお待ちください。";
+                       message.textContent = integrationTestMode
+              ? "テスト本人確認が完了しました。\n" +
+                "正式な会員登録は行われていません。"
+              : "本人確認が完了しました。\n" +
+                "町会からの登録完了のご案内をお待ちください。";
           } else {
             message.textContent = result.message;
           }
